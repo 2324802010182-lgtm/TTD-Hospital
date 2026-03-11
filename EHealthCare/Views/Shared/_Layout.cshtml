@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - Hệ thống TTD-Hospital</title>
+
+    <!-- Nhúng Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+    @Styles.Render("~/Content/css")
+    @Scripts.Render("~/bundles/modernizr")
+    <style>
+        .chatbot-button {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.25);
+            cursor: pointer;
+            z-index: 1050;
+            overflow: hidden;
+            background-color: #0d6efd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chatbot-button img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .chatbot-window {
+            position: fixed;
+            bottom: 100px;
+            right: 20px;
+            width: 320px;
+            max-height: 480px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 1050;
+        }
+
+        .chatbot-header {
+            background: #0d6efd;
+            color: #fff;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chatbot-header-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .chatbot-header-title img {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #fff;
+        }
+
+        .chatbot-body {
+            padding: 10px;
+            font-size: 13px;
+            max-height: 320px;
+            overflow-y: auto;
+        }
+
+        .chatbot-quick-actions {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .chatbot-quick-actions button {
+            font-size: 12px;
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #dee2e6;
+            background-color: #f8f9fa;
+            text-align: left;
+            white-space: normal;
+        }
+
+        .chatbot-quick-actions button:hover {
+            background-color: #e2e6ea;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-dark">
+        <div class="container">
+            <!-- Sửa nút Logo: Trỏ về Controller "DangKy", Action "Index" -->
+            @Html.ActionLink("TTD-Hospital", "Index", "DangKy", new { area = "" }, new { @class = "navbar-brand" })
+
+            <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" title="Toggle navigation" aria-controls="navbarSupportedContent"
+                    aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse d-sm-inline-flex justify-content-between">
+                <ul class="navbar-nav flex-grow-1">
+                    @if (Session["UserType"] != null)
+                    {
+                        <!-- Menu cho người đã đăng nhập -->
+                        if (Session["UserType"].ToString() == "BenhNhan")
+                        {
+                            <li class="nav-item">
+                                @Html.ActionLink("Đăng Ký Khám Bệnh", "Index", "DangKy", new { area = "" }, new { @class = "nav-link" })
+                            </li>
+                        }
+                        else if (Session["UserType"].ToString() == "BacSi")
+                        {
+                            <li class="nav-item">
+                                @Html.ActionLink("Phòng Khám", "Index", "BacSi", new { area = "" }, new { @class = "nav-link" })
+                            </li>
+                        }
+                        else if (Session["UserType"].ToString() == "ThuNgan")
+                        {
+                            <li class="nav-item">
+                                @Html.ActionLink("Quầy Thu Ngân", "Index", "ThuNgan", new { area = "" }, new { @class = "nav-link" })
+                            </li>
+                        }
+                        else if (Session["UserType"].ToString() == "PhatThuoc")
+                        {
+                            <li class="nav-item">
+                                @Html.ActionLink("Quầy Phát Thuốc", "Index", "PhatThuoc", new { area = "" }, new { @class = "nav-link" })
+                            </li>
+                        }
+                        else if (Session["UserType"].ToString() == "QuanTri")
+                        {
+                            <li class="nav-item">
+                                @Html.ActionLink("Quản Trị", "Index", "QuanTri", new { area = "" }, new { @class = "nav-link" })
+                            </li>
+                        }
+                    }
+                    else
+                    {
+                        <!-- Menu cho người chưa đăng nhập -->
+                        <li class="nav-item">
+                            @Html.ActionLink("Đăng Ký Khám Bệnh", "Index", "DangKy", new { area = "" }, new { @class = "nav-link" })
+                        </li>
+                    }
+                    <li class="nav-item">
+                        @Html.ActionLink("Trợ lý ảo", "Index", "ChatBot", new { area = "" }, new { @class = "nav-link" })
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    @if (Session["UserType"] != null)
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <span class="text-light">@Session["UserName"]</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                                <li><span class="dropdown-item-text"><small>Vai trò: @Session["UserType"]</small></span></li>
+                                <li><hr class="dropdown-divider"></li>
+                                @if (Session["UserType"] != null && Session["UserType"].ToString() == "BenhNhan")
+                                {
+                                    <li>
+                                        @Html.ActionLink("Phiếu Khám Của Tôi", "DanhSachPhieuKham", "DangKy", new { area = "" }, new { @class = "dropdown-item" })
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                }
+                                <li>
+                                    @Html.ActionLink("Đăng Xuất", "Logout", "Account", new { area = "" }, new { @class = "dropdown-item" })
+                                </li>
+                            </ul>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item">
+                            @Html.ActionLink("Đăng Nhập", "Login", "Account", new { area = "" }, new { @class = "nav-link" })
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container body-content">
+        <!-- Phần này sẽ hiển thị nội dung của các View con (Index, ChonBacSi...) -->
+        @RenderBody()
+
+        <hr />
+        <footer>
+            <p>&copy; @DateTime.Now.Year - Bệnh viện TTD-Hospital</p>
+        </footer>
+    </div>
+
+    @Scripts.Render("~/bundles/jquery")
+
+    <!-- Thêm JS của Bootstrap 5 để menu mobile hoạt động -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    @RenderSection("scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,189 @@
+@model EHealthCare.Models.PhieuKham
+@{
+    ViewBag.Title = "Khám Bệnh";
+}
+
+<div class="container mt-4">
+    <div class="card shadow">
+        <div class="card-header bg-success text-white">
+            <h4 class="mb-0">Khám Bệnh - Phiếu: @Model.MaPK</h4>
+        </div>
+        <div class="card-body">
+            <!-- Thông tin bệnh nhân -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <h5 class="text-primary">Thông tin bệnh nhân</h5>
+                    <table class="table table-bordered">
+                        <tr>
+                            <th width="40%">Mã bệnh nhân:</th>
+                            <td>@Model.MaBN</td>
+                        </tr>
+                        <tr>
+                            <th>Họ tên:</th>
+                            <td><strong>@(Model.BenhNhan?.HoTen ?? "N/A")</strong></td>
+                        </tr>
+                        <tr>
+                            <th>Giới tính:</th>
+                            <td>@(Model.BenhNhan?.GioiTinh ?? "N/A")</td>
+                        </tr>
+                        <tr>
+                            <th>Ngày sinh:</th>
+                            <td>@(Model.BenhNhan?.NgaySinh?.ToString("dd/MM/yyyy") ?? "N/A")</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="col-md-6">
+                    <h5 class="text-primary">Thông tin khám</h5>
+                    <table class="table table-bordered">
+                        <tr>
+                            <th width="40%">Mã phiếu:</th>
+                            <td>@Model.MaPK</td>
+                        </tr>
+                        <tr>
+                            <th>Ngày khám:</th>
+                            <td>@(Model.NgayKham?.ToString("dd/MM/yyyy HH:mm") ?? "N/A")</td>
+                        </tr>
+                        <tr>
+                            <th>Bác sĩ:</th>
+                            <td>@ViewBag.UserName</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <hr />
+
+            <!-- Form điền phiếu khám -->
+            @using (Html.BeginForm("LuuPhieuKham", "BacSi", FormMethod.Post))
+            {
+                @Html.Hidden("maPK", Model.MaPK)
+
+                <!-- Chuẩn đoán -->
+                <div class="mb-4">
+                    <label for="chuanDoan" class="form-label fw-bold">Chuẩn đoán bệnh:</label>
+                    <textarea class="form-control" id="chuanDoan" name="chuanDoan" rows="3" 
+                              placeholder="Nhập chuẩn đoán bệnh..." required>@Model.ChuanDoan</textarea>
+                </div>
+
+                <!-- Đơn thuốc -->
+                <div class="mb-4">
+                    <h5 class="text-primary mb-3">Đơn thuốc (nếu có)</h5>
+                    <div id="donThuocContainer">
+                        <div class="card mb-3 thuoc-item">
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Tên thuốc:</label>
+                                        <input type="text" class="form-control" name="tenThuoc" placeholder="Nhập tên thuốc" />
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Uống trước/sau ăn:</label>
+                                        <select class="form-select" name="uongTruocSauAn">
+                                            <option value="Sau">Sau khi ăn</option>
+                                            <option value="Truoc">Trước khi ăn</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-3 mb-2">
+                                        <label class="form-label small">Sáng:</label>
+                                        <input type="text" class="form-control form-control-sm" name="lieuLuongSang" placeholder="VD: 1 viên" />
+                                    </div>
+                                    <div class="col-md-3 mb-2">
+                                        <label class="form-label small">Trưa:</label>
+                                        <input type="text" class="form-control form-control-sm" name="lieuLuongTrua" placeholder="VD: 1 viên" />
+                                    </div>
+                                    <div class="col-md-3 mb-2">
+                                        <label class="form-label small">Chiều:</label>
+                                        <input type="text" class="form-control form-control-sm" name="lieuLuongChieu" placeholder="VD: 1 viên" />
+                                    </div>
+                                    <div class="col-md-3 mb-2">
+                                        <label class="form-label small">Tối:</label>
+                                        <input type="text" class="form-control form-control-sm" name="lieuLuongToi" placeholder="VD: 1 viên" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-outline-primary btn-sm" onclick="themThuoc()">
+                        <i class="bi bi-plus-circle me-1"></i> Thêm thuốc
+                    </button>
+                </div>
+
+                <!-- Nút lưu -->
+                <div class="d-flex justify-content-between">
+                    <a href="@Url.Action("QuayLai", new { maPK = Model.MaPK })" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left me-1"></i> Quay lại
+                    </a>
+                    <button type="submit" class="btn btn-success btn-lg">
+                        <i class="bi bi-check-circle me-2"></i> Lưu phiếu khám
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+    let thuocIndex = 1;
+
+    function themThuoc() {
+        const container = document.getElementById('donThuocContainer');
+        const newItem = document.createElement('div');
+        newItem.className = 'card mb-3 thuoc-item';
+        newItem.innerHTML = `
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="mb-0">Thuốc ${thuocIndex + 1}</h6>
+                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="xoaThuoc(this)">
+                        <i class="bi bi-trash"></i> Xóa
+                    </button>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Tên thuốc:</label>
+                        <input type="text" class="form-control" name="tenThuoc" placeholder="Nhập tên thuốc" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Uống trước/sau ăn:</label>
+                        <select class="form-select" name="uongTruocSauAn">
+                            <option value="Sau">Sau khi ăn</option>
+                            <option value="Truoc">Trước khi ăn</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3 mb-2">
+                        <label class="form-label small">Sáng:</label>
+                        <input type="text" class="form-control form-control-sm" name="lieuLuongSang" placeholder="VD: 1 viên" />
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <label class="form-label small">Trưa:</label>
+                        <input type="text" class="form-control form-control-sm" name="lieuLuongTrua" placeholder="VD: 1 viên" />
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <label class="form-label small">Chiều:</label>
+                        <input type="text" class="form-control form-control-sm" name="lieuLuongChieu" placeholder="VD: 1 viên" />
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <label class="form-label small">Tối:</label>
+                        <input type="text" class="form-control form-control-sm" name="lieuLuongToi" placeholder="VD: 1 viên" />
+                    </div>
+                </div>
+            </div>
+        `;
+        container.appendChild(newItem);
+        thuocIndex++;
+    }
+
+    function xoaThuoc(button) {
+        button.closest('.thuoc-item').remove();
+    }
+</script>
+
+<style>
+    .thuoc-item {
+        border-left: 4px solid #0d6efd;
+    }
+</style>
+

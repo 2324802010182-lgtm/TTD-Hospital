@@ -1,0 +1,238 @@
+@{
+    ViewBag.Title = "Danh Sách Phiếu Khám";
+    var phieuKhamChuaThanhToan = ViewBag.PhieuKhamChuaThanhToan as List<EHealthCare.Models.PhieuKham>;
+    var phieuKhamDaThanhToan = ViewBag.PhieuKhamDaThanhToan as List<EHealthCare.Models.PhieuKham>;
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-journal-medical me-2"></i>Danh sách phiếu khám của tôi</h2>
+        <a href="@Url.Action("Index")" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Về trang chủ
+        </a>
+    </div>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Phần 1: Phiếu khám chưa thanh toán -->
+    <div class="card shadow mb-4">
+        <div class="card-header bg-warning text-dark" style="cursor: pointer;" data-bs-toggle="collapse" data-bs-target="#chuaThanhToan">
+            <h5 class="mb-0 d-flex justify-content-between align-items-center">
+                <span>
+                    <i class="bi bi-clock-history me-2"></i>Phiếu Khám Chưa Thanh Toán
+                    @if (phieuKhamChuaThanhToan != null)
+                    {
+                        <span class="badge bg-danger ms-2">@phieuKhamChuaThanhToan.Count phiếu</span>
+                    }
+                </span>
+                <i class="bi bi-chevron-down"></i>
+            </h5>
+        </div>
+        <div id="chuaThanhToan" class="collapse show">
+            <div class="card-body">
+                @if (phieuKhamChuaThanhToan != null && phieuKhamChuaThanhToan.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Mã phiếu</th>
+                                    <th>Ngày khám</th>
+                                    <th>Bác sĩ</th>
+                                    <th>Chuyên khoa</th>
+                                    <th>Chuẩn đoán</th>
+                                    <th>Trạng thái</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in phieuKhamChuaThanhToan)
+                                {
+                                    <tr>
+                                        <td><strong class="text-primary">@item.MaPK</strong></td>
+                                        <td>
+                                            @if (item.NgayKham.HasValue)
+                                            {
+                                                @item.NgayKham.Value.ToString("dd/MM/yyyy HH:mm")
+                                            }
+                                        </td>
+                                        <td>@(item.BacSi?.HoTen ?? "N/A")</td>
+                                        <td>@(item.BacSi?.ChuyenKhoa?.TenKhoa ?? "N/A")</td>
+                                        <td>
+                                            @if (!string.IsNullOrEmpty(item.ChuanDoan))
+                                            {
+                                                <span class="text-truncate d-inline-block" style="max-width: 200px;" title="@item.ChuanDoan">
+                                                    @(item.ChuanDoan.Length > 50 ? item.ChuanDoan.Substring(0, 50) + "..." : item.ChuanDoan)
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">Chưa có</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-warning text-dark">
+                                                <i class="bi bi-clock me-1"></i> Chưa thanh toán
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <a href="@Url.Action("ChiTietPhieuKham", new { maPK = item.MaPK })" 
+                                               class="btn btn-primary btn-sm">
+                                                <i class="bi bi-eye me-1"></i> Xem chi tiết
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-info mb-0">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Không có phiếu khám nào chưa thanh toán.
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Phần 2: Lịch sử phiếu khám đã thanh toán -->
+    <div class="card shadow mb-4">
+        <div class="card-header bg-success text-white" style="cursor: pointer;" data-bs-toggle="collapse" data-bs-target="#daThanhToan">
+            <h5 class="mb-0 d-flex justify-content-between align-items-center">
+                <span>
+                    <i class="bi bi-check-circle me-2"></i>Lịch Sử Phiếu Khám Đã Thanh Toán
+                    @if (phieuKhamDaThanhToan != null)
+                    {
+                        <span class="badge bg-light text-dark ms-2">@phieuKhamDaThanhToan.Count phiếu</span>
+                    }
+                </span>
+                <i class="bi bi-chevron-down"></i>
+            </h5>
+        </div>
+        <div id="daThanhToan" class="collapse">
+            <div class="card-body">
+                @if (phieuKhamDaThanhToan != null && phieuKhamDaThanhToan.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Mã phiếu</th>
+                                    <th>Ngày khám</th>
+                                    <th>Bác sĩ</th>
+                                    <th>Chuyên khoa</th>
+                                    <th>Chuẩn đoán</th>
+                                    <th>Trạng thái</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in phieuKhamDaThanhToan)
+                                {
+                                    <tr class="table-success-subtle">
+                                        <td><strong class="text-primary">@item.MaPK</strong></td>
+                                        <td>
+                                            @if (item.NgayKham.HasValue)
+                                            {
+                                                @item.NgayKham.Value.ToString("dd/MM/yyyy HH:mm")
+                                            }
+                                        </td>
+                                        <td>@(item.BacSi?.HoTen ?? "N/A")</td>
+                                        <td>@(item.BacSi?.ChuyenKhoa?.TenKhoa ?? "N/A")</td>
+                                        <td>
+                                            @if (!string.IsNullOrEmpty(item.ChuanDoan))
+                                            {
+                                                <span class="text-truncate d-inline-block" style="max-width: 200px;" title="@item.ChuanDoan">
+                                                    @(item.ChuanDoan.Length > 50 ? item.ChuanDoan.Substring(0, 50) + "..." : item.ChuanDoan)
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">Chưa có</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-success">
+                                                <i class="bi bi-check-circle me-1"></i> Đã thanh toán
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <a href="@Url.Action("ChiTietPhieuKham", new { maPK = item.MaPK })" 
+                                               class="btn btn-primary btn-sm">
+                                                <i class="bi bi-eye me-1"></i> Xem chi tiết
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-info mb-0">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Chưa có phiếu khám nào đã thanh toán.
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    @if ((phieuKhamChuaThanhToan == null || !phieuKhamChuaThanhToan.Any()) && 
+         (phieuKhamDaThanhToan == null || !phieuKhamDaThanhToan.Any()))
+    {
+        <div class="card shadow">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-inbox" style="font-size: 4rem; color: #ccc;"></i>
+                <h4 class="mt-3">Bạn chưa có phiếu khám nào</h4>
+                <p class="text-muted">Vui lòng đăng ký khám bệnh để tạo phiếu khám mới.</p>
+                <a href="@Url.Action("Index")" class="btn btn-primary mt-2">
+                    <i class="bi bi-plus-circle me-1"></i> Đăng ký khám bệnh
+                </a>
+            </div>
+        </div>
+    }
+</div>
+
+<style>
+    .card-header[data-bs-toggle="collapse"] {
+        transition: background-color 0.3s;
+    }
+    .card-header[data-bs-toggle="collapse"]:hover {
+        opacity: 0.9;
+    }
+    .card-header i.bi-chevron-down {
+        transition: transform 0.3s;
+    }
+    .card-header[aria-expanded="true"] i.bi-chevron-down {
+        transform: rotate(180deg);
+    }
+</style>
+
+<script>
+    // Xoay icon khi collapse/expand
+    document.addEventListener('DOMContentLoaded', function() {
+        var collapseElements = document.querySelectorAll('.collapse');
+        collapseElements.forEach(function(collapseEl) {
+            collapseEl.addEventListener('show.bs.collapse', function () {
+                var icon = this.previousElementSibling.querySelector('.bi-chevron-down');
+                if (icon) icon.style.transform = 'rotate(180deg)';
+            });
+            collapseEl.addEventListener('hide.bs.collapse', function () {
+                var icon = this.previousElementSibling.querySelector('.bi-chevron-down');
+                if (icon) icon.style.transform = 'rotate(0deg)';
+            });
+        });
+    });
+</script>
+

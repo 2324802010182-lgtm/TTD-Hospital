@@ -1,0 +1,58 @@
+@model EHealthCare.Models.ChuyenKhoa
+@{
+    ViewBag.Title = "Sửa Chuyên Khoa";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-pencil me-2"></i>Sửa Chuyên Khoa</h2>
+        <a href="@Url.Action("QuanLyChuyenKhoa")" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Quay lại
+        </a>
+    </div>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-circle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card shadow">
+        <div class="card-body">
+            @using (Html.BeginForm("SuaChuyenKhoa", "QuanTri", FormMethod.Post))
+            {
+                @Html.HiddenFor(m => m.MaKhoa)
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Mã Chuyên Khoa</label>
+                        @Html.TextBoxFor(m => m.MaKhoa, new { @class = "form-control", @readonly = "readonly" })
+                        <small class="text-muted">Mã chuyên khoa không thể thay đổi</small>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Tên Chuyên Khoa <span class="text-danger">*</span></label>
+                        @Html.TextBoxFor(m => m.TenKhoa, new { @class = "form-control", required = "required" })
+                        @Html.ValidationMessageFor(m => m.TenKhoa, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Phí Khám (VNĐ) <span class="text-danger">*</span></label>
+                    @Html.TextBoxFor(m => m.TienKham, new { @class = "form-control", type = "number", min = "0", step = "1000", required = "required" })
+                    @Html.ValidationMessageFor(m => m.TienKham, "", new { @class = "text-danger" })
+                    <small class="text-muted">Nhập số tiền (không có dấu phẩy hoặc chấm)</small>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a href="@Url.Action("QuanLyChuyenKhoa")" class="btn btn-secondary">Hủy</a>
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check-circle me-1"></i> Cập Nhật
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+

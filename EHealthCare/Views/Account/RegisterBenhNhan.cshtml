@@ -1,0 +1,71 @@
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "Đăng ký tài khoản bệnh nhân";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Đăng ký tài khoản bệnh nhân</h5>
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.Error != null)
+                    {
+                        <div class="alert alert-danger">@ViewBag.Error</div>
+                    }
+
+                    <form action="/Account/RegisterBenhNhan" method="post">
+                        <div class="mb-3">
+                            <label class="form-label">Mã bệnh nhân (MaBN)</label>
+                            <input type="text" name="maBN" class="form-control" required />
+                            <div class="form-text">Mã duy nhất để quản lý bệnh nhân.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Họ tên</label>
+                            <input type="text" name="hoTen" class="form-control" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Ngày sinh</label>
+                            <input type="date" name="ngaySinh" class="form-control" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Giới tính</label>
+                            <select name="gioiTinh" class="form-select">
+                                <option value="">-- Chọn giới tính --</option>
+                                <option value="Nam">Nam</option>
+                                <option value="Nu">Nữ</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Số điện thoại</label>
+                            <input type="text" name="sdt" class="form-control" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Mã bảo hiểm (MaBH)</label>
+                            <input type="text" name="maBH" class="form-control" required />
+                            <div class="form-text">Mã này sẽ dùng để đăng nhập cho bệnh nhân.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Loại bảo hiểm</label>
+                            <input type="text" name="loaiBH" class="form-control" />
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">Đăng ký</button>
+                    </form>
+                </div>
+                <div class="card-footer text-center">
+                    <a href="/Account/Login">Quay lại trang đăng nhập</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

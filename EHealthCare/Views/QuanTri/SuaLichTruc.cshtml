@@ -1,0 +1,85 @@
+@model EHealthCare.Models.LichTruc
+@{
+    ViewBag.Title = "Sửa Lịch Trực";
+    var bacSis = ViewBag.BacSis as IEnumerable<EHealthCare.Models.BacSi>;
+    var caTrucs = ViewBag.CaTrucs as IEnumerable<EHealthCare.Models.CaTruc>;
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-calendar-pencil me-2"></i>Sửa Lịch Trực</h2>
+        <a href="@Url.Action("QuanLyCaTruc")" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Quay lại
+        </a>
+    </div>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-circle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card shadow">
+        <div class="card-body">
+            @using (Html.BeginForm("SuaLichTruc", "QuanTri", FormMethod.Post))
+            {
+                @Html.Hidden("maNV", Model.MaNV)
+                @Html.Hidden("maCa", Model.MaCa)
+                @Html.Hidden("ngayTruc", Model.NgayTruc)
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Bác Sĩ</label>
+                        <input type="text" class="form-control" value="@(Model.BacSi?.HoTen ?? Model.MaNV)" readonly />
+                        <small class="text-muted">Bác sĩ không thể thay đổi</small>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Ca Trực Mới <span class="text-danger">*</span></label>
+                        <select name="maCaMoi" class="form-select" required>
+                            <option value="">-- Chọn ca trực --</option>
+                            @if (caTrucs != null)
+                            {
+                                foreach (var ca in caTrucs)
+                                {
+                                    var timeInfo = "";
+                                    if (ca.ThoiGianBatDau.HasValue && ca.ThoiGianKetThuc.HasValue)
+                                    {
+                                        timeInfo = $" ({ca.ThoiGianBatDau.Value.ToString(@"hh\:mm")} - {ca.ThoiGianKetThuc.Value.ToString(@"hh\:mm")})";
+                                    }
+                                    var selected = ca.MaCa == Model.MaCa ? "selected" : "";
+                                    <option value="@ca.MaCa" @selected>@ca.TenCa@timeInfo</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Ngày Trực Mới <span class="text-danger">*</span></label>
+                        <input type="date" name="ngayTrucMoi" class="form-control" required value="@Model.NgayTruc.ToString("yyyy-MM-dd")" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Phòng Khám</label>
+                        <input type="text" name="phongKham" class="form-control" value="@Model.PhongKham" placeholder="VD: P101" />
+                    </div>
+                </div>
+
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i>
+                    <strong>Lưu ý:</strong> Nếu thay đổi ca trực hoặc ngày trực, hệ thống sẽ tạo lịch trực mới và xóa lịch trực cũ.
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a href="@Url.Action("QuanLyCaTruc")" class="btn btn-secondary">Hủy</a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle me-1"></i> Cập Nhật
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+

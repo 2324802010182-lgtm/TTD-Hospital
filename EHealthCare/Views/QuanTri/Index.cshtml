@@ -1,0 +1,138 @@
+@{
+    ViewBag.Title = "Quản Trị Hệ Thống";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-speedometer2 me-2"></i>Dashboard Quản Trị</h2>
+        <span class="text-muted">Xin chào, <strong>@ViewBag.UserName</strong></span>
+    </div>
+
+    <!-- Thống kê tổng quan -->
+    <div class="row mb-4">
+                        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-0">Tổng Nhân Viên</h6>
+                            <h2 class="mb-0">@(ViewBag.TongNhanVien ?? 0)</h2>
+                        </div>
+                        <i class="bi bi-people fs-1 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-0">Tổng Bác Sĩ</h6>
+                            <h2 class="mb-0">@(ViewBag.TongBacSi ?? 0)</h2>
+                        </div>
+                        <i class="bi bi-heart-pulse fs-1 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-0">Tổng Bệnh Nhân</h6>
+                            <h2 class="mb-0">@(ViewBag.TongBenhNhan ?? 0)</h2>
+                        </div>
+                        <i class="bi bi-person-badge fs-1 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-0">Chuyên Khoa</h6>
+                            <h2 class="mb-0">@(ViewBag.TongChuyenKhoa ?? 0)</h2>
+                        </div>
+                        <i class="bi bi-hospital fs-1 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thống kê phiếu khám -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="card border-primary">
+                <div class="card-body">
+                    <h6 class="text-primary"><i class="bi bi-clipboard-check me-2"></i>Phiếu Khám Hôm Nay</h6>
+                    <h3 class="text-primary">@(ViewBag.PhieuKhamHomNay ?? 0)</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card border-warning">
+                <div class="card-body">
+                    <h6 class="text-warning"><i class="bi bi-hourglass-split me-2"></i>Đang Chờ Khám</h6>
+                    <h3 class="text-warning">@(ViewBag.PhieuKhamChoKham ?? 0)</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card border-success">
+                <div class="card-body">
+                    <h6 class="text-success"><i class="bi bi-check-circle me-2"></i>Đã Khám</h6>
+                    <h3 class="text-success">@(ViewBag.PhieuKhamDaKham ?? 0)</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Menu chức năng -->
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-people me-2"></i>Quản Lý Nhân Viên</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Quản lý thông tin nhân viên, bác sĩ, thu ngân</p>
+                    <a href="@Url.Action("QuanLyNhanVien")" class="btn btn-primary">
+                        <i class="bi bi-arrow-right-circle me-1"></i> Vào quản lý
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="bi bi-hospital me-2"></i>Quản Lý Chuyên Khoa</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Quản lý các chuyên khoa và phí khám</p>
+                    <a href="@Url.Action("QuanLyChuyenKhoa")" class="btn btn-success">
+                        <i class="bi bi-arrow-right-circle me-1"></i> Vào quản lý
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-calendar-check me-2"></i>Quản Lý Ca Trực</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Quản lý ca trực và lịch trực của bác sĩ</p>
+                    <a href="@Url.Action("QuanLyCaTruc")" class="btn btn-info">
+                        <i class="bi bi-arrow-right-circle me-1"></i> Vào quản lý
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

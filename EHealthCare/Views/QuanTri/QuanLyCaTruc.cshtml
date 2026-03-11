@@ -1,0 +1,200 @@
+@model IEnumerable<EHealthCare.Models.LichTruc>
+@{
+    ViewBag.Title = "Quản Lý Ca Trực";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-calendar-check me-2"></i>Quản Lý Ca Trực</h2>
+        <div>
+            <a href="@Url.Action("ThemLichTruc")" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-1"></i> Thêm Lịch Trực
+            </a>
+            <a href="@Url.Action("Index")" class="btn btn-secondary">
+                <i class="bi bi-arrow-left me-1"></i> Về Dashboard
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-circle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Bộ lọc -->
+    <div class="card shadow mb-4">
+        <div class="card-header bg-light">
+            <h5 class="mb-0"><i class="bi bi-funnel me-2"></i>Lọc Lịch Trực</h5>
+        </div>
+        <div class="card-body">
+            @using (Html.BeginForm("QuanLyCaTruc", "QuanTri", FormMethod.Get))
+            {
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label">Từ Ngày</label>
+                        <input type="date" name="tuNgay" class="form-control" value="@(ViewBag.TuNgay != null ? ((DateTime)ViewBag.TuNgay).ToString("yyyy-MM-dd") : "")" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Đến Ngày</label>
+                        <input type="date" name="denNgay" class="form-control" value="@(ViewBag.DenNgay != null ? ((DateTime)ViewBag.DenNgay).ToString("yyyy-MM-dd") : "")" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Ca Trực</label>
+                        <select name="maCa" class="form-select">
+                            <option value="">-- Tất cả ca --</option>
+                            @if (ViewBag.CaTrucs != null)
+                            {
+                                foreach (var ca in ViewBag.CaTrucs)
+                                {
+                                    var selected = ViewBag.MaCaSelected != null && ViewBag.MaCaSelected.ToString() == ca.MaCa ? "selected" : "";
+                                    <option value="@ca.MaCa" @selected>@ca.TenCa</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Bác Sĩ</label>
+                        <select name="maNV" class="form-select">
+                            <option value="">-- Tất cả bác sĩ --</option>
+                            @if (ViewBag.BacSis != null)
+                            {
+                                foreach (var bs in ViewBag.BacSis)
+                                {
+                                    var selected = ViewBag.MaNVSelected != null && ViewBag.MaNVSelected.ToString() == bs.MaNV ? "selected" : "";
+                                    <option value="@bs.MaNV" @selected>@bs.HoTen (@bs.MaNV)</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-search me-1"></i> Lọc
+                        </button>
+                        <a href="@Url.Action("QuanLyCaTruc")" class="btn btn-secondary">
+                            <i class="bi bi-x-circle me-1"></i> Xóa Bộ Lọc
+                        </a>
+                        @if (ViewBag.TuNgay != null || ViewBag.DenNgay != null || ViewBag.MaCaSelected != null || ViewBag.MaNVSelected != null)
+                        {
+                            <span class="ms-3 text-muted">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Đang lọc: 
+                                @if (ViewBag.TuNgay != null || ViewBag.DenNgay != null)
+                                {
+                                    <span class="badge bg-info">
+                                        @(ViewBag.TuNgay != null ? ((DateTime)ViewBag.TuNgay).ToString("dd/MM/yyyy") : "...") 
+                                        - 
+                                        @(ViewBag.DenNgay != null ? ((DateTime)ViewBag.DenNgay).ToString("dd/MM/yyyy") : "...")
+                                    </span>
+                                }
+                                @if (ViewBag.MaCaSelected != null)
+                                {
+                                    <span class="badge bg-primary">Ca: @ViewBag.MaCaSelected</span>
+                                }
+                                @if (ViewBag.MaNVSelected != null)
+                                {
+                                    <span class="badge bg-success">BS: @ViewBag.MaNVSelected</span>
+                                }
+                            </span>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="bi bi-list-ul me-2"></i>Danh Sách Lịch Trực</h5>
+            @if (Model != null)
+            {
+                <span class="badge bg-light text-dark">
+                    <i class="bi bi-calendar-check me-1"></i>
+                    Tổng: @Model.Count() lịch trực
+                </span>
+            }
+        </div>
+        <div class="card-body">
+            @if (Model != null && Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Bác Sĩ</th>
+                                <th>Ca Trực</th>
+                                <th>Ngày Trực</th>
+                                <th>Thời Gian</th>
+                                <th>Phòng Khám</th>
+                                <th>Thao Tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var lt in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>@(lt.BacSi?.HoTen ?? lt.MaNV)</strong>
+                                        <br>
+                                        <small class="text-muted">@lt.MaNV</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-primary">@(lt.CaTruc?.TenCa ?? lt.MaCa)</span>
+                                    </td>
+                                    <td>@lt.NgayTruc.ToString("dd/MM/yyyy")</td>
+                                    <td>
+                                        @if (lt.CaTruc != null && lt.CaTruc.ThoiGianBatDau.HasValue && lt.CaTruc.ThoiGianKetThuc.HasValue)
+                                        {
+                                            <span>@lt.CaTruc.ThoiGianBatDau.Value.ToString(@"hh\:mm") - @lt.CaTruc.ThoiGianKetThuc.Value.ToString(@"hh\:mm")</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+                                    <td>@(lt.PhongKham ?? "-")</td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a href="@Url.Action("SuaLichTruc", new { maNV = lt.MaNV, maCa = lt.MaCa, ngayTruc = lt.NgayTruc })" 
+                                               class="btn btn-sm btn-warning" title="Sửa">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            @using (Html.BeginForm("XoaLichTruc", "QuanTri", FormMethod.Post, new { style = "display:inline", onsubmit = "return confirm('Bạn có chắc chắn muốn xóa lịch trực này?');" }))
+                                            {
+                                                @Html.Hidden("maNV", lt.MaNV)
+                                                @Html.Hidden("maCa", lt.MaCa)
+                                                @Html.Hidden("ngayTruc", lt.NgayTruc)
+                                                <button type="submit" class="btn btn-sm btn-danger" title="Xóa">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i>Chưa có lịch trực nào.
+                </div>
+            }
+        </div>
+    </div>
+</div>
+

@@ -1,0 +1,378 @@
+@model EHealthCare.Models.PhieuKham
+@{
+    ViewBag.Title = "Chi Tiết Phiếu Khám - Thu Ngân";
+    var donThuoc = ViewBag.DonThuoc as EHealthCare.Models.DonThuoc;
+    var baoHiem = ViewBag.BaoHiem as EHealthCare.Models.BaoHiem;
+    var giaoDich = ViewBag.GiaoDich as EHealthCare.Models.GiaoDich;
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-file-medical me-2"></i>Chi Tiết Phiếu Khám - Thanh Toán</h2>
+        <a href="@Url.Action("Index")" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Quay lại
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-circle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Thông tin phiếu khám -->
+    <div class="card shadow mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="bi bi-clipboard-pulse me-2"></i>Thông Tin Phiếu Khám</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <table class="table table-borderless">
+                        <tr>
+                            <th width="40%">Mã Phiếu Khám:</th>
+                            <td><strong class="text-primary">@Model.MaPK</strong></td>
+                        </tr>
+                        <tr>
+                            <th>Bệnh Nhân:</th>
+                            <td>@(Model.BenhNhan?.HoTen ?? "N/A")</td>
+                        </tr>
+                        <tr>
+                            <th>Mã Bệnh Nhân:</th>
+                            <td>@Model.MaBN</td>
+                        </tr>
+                        <tr>
+                            <th>Ngày Sinh:</th>
+                            <td>@(Model.BenhNhan?.NgaySinh?.ToString("dd/MM/yyyy") ?? "N/A")</td>
+                        </tr>
+                        <tr>
+                            <th>Giới Tính:</th>
+                            <td>@(Model.BenhNhan?.GioiTinh ?? "N/A")</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="col-md-6">
+                    <table class="table table-borderless">
+                        <tr>
+                            <th width="40%">Bác Sĩ Khám:</th>
+                            <td>@(Model.BacSi?.HoTen ?? "N/A")</td>
+                        </tr>
+                        <tr>
+                            <th>Chuyên Khoa:</th>
+                            <td>@(Model.BacSi?.ChuyenKhoa?.TenKhoa ?? "N/A")</td>
+                        </tr>
+                        <tr>
+                            <th>Ngày Khám:</th>
+                            <td>@(Model.NgayKham?.ToString("dd/MM/yyyy HH:mm") ?? "N/A")</td>
+                        </tr>
+                        <tr>
+                            <th>Trạng Thái:</th>
+                            <td>
+                                @if (Model.TrangThai == "DaThanhToan")
+                                {
+                                    <span class="badge bg-success">Đã Thanh Toán</span>
+                                }
+                                else if (Model.TrangThai == "DaKham")
+                                {
+                                    <span class="badge bg-warning text-dark">Đã Khám - Chờ Thanh Toán</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">@Model.TrangThai</span>
+                                }
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Chuẩn Đoán:</th>
+                            <td>
+                                @if (!string.IsNullOrEmpty(Model.ChuanDoan))
+                                {
+                                    <span>@Model.ChuanDoan</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Chưa có</span>
+                                }
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thông tin bảo hiểm -->
+    @if (baoHiem != null)
+    {
+        <div class="card shadow mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-shield-check me-2"></i>Thông Tin Bảo Hiểm</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <strong>Loại Bảo Hiểm:</strong> @baoHiem.LoaiBH
+                    </div>
+                    <div class="col-md-4">
+                        <strong>Tỷ Lệ Chi Trả:</strong> @(baoHiem.TyLeChiTra?.ToString("F1") ?? "0")%
+                    </div>
+                    <div class="col-md-4">
+                        <strong>Giới Hạn Chi Trả:</strong> @(baoHiem.GioiHanChiTra?.ToString("N0") ?? "0") VNĐ
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card shadow mb-4">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0"><i class="bi bi-shield-x me-2"></i>Thông Tin Bảo Hiểm</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-0">Bệnh nhân không có bảo hiểm y tế.</p>
+            </div>
+        </div>
+    }
+
+    <!-- Đơn thuốc và giá tiền -->
+    @if (donThuoc != null)
+    {
+        <div class="card shadow mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-capsule me-2"></i>Đơn Thuốc</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <strong>Mã Đơn Thuốc:</strong> @donThuoc.MaDT
+                    </div>
+                    <div class="col-md-4">
+                        <strong>Ngày Kê:</strong> @(donThuoc.NgayLap?.ToString("dd/MM/yyyy HH:mm") ?? "N/A")
+                    </div>
+                </div>
+
+                @if (donThuoc.ChiTietDonThuocs != null && donThuoc.ChiTietDonThuocs.Any())
+                {
+                    <h6 class="mt-4 mb-3">Chi Tiết Thuốc và Giá Tiền:</h6>
+                    using (Html.BeginForm("CapNhatGiaThuoc", "ThuNgan", FormMethod.Post, new { id = "formGiaThuoc" }))
+                    {
+                        @Html.Hidden("maPK", Model.MaPK)
+                        
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>STT</th>
+                                        <th>Tên Thuốc</th>
+                                        <th>Sáng</th>
+                                        <th>Trưa</th>
+                                        <th>Chiều</th>
+                                        <th>Tối</th>
+                                        <th>Uống</th>
+                                        <th>Giá Tiền (VNĐ)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @{ int stt = 1; }
+                                    @foreach (var ct in donThuoc.ChiTietDonThuocs)
+                                    {
+                                        <tr>
+                                            <td>@stt</td>
+                                            <td><strong>@ct.TenThuoc</strong></td>
+                                            <td>@(ct.LieuLuongSang ?? "-")</td>
+                                            <td>@(ct.LieuLuongTrua ?? "-")</td>
+                                            <td>@(ct.LieuLuongChieu ?? "-")</td>
+                                            <td>@(ct.LieuLuongToi ?? "-")</td>
+                                            <td>
+                                                @if (ct.UongTruocSauAn == "Truoc")
+                                                {
+                                                    <span class="badge bg-info">Trước ăn</span>
+                                                }
+                                                else if (ct.UongTruocSauAn == "Sau")
+                                                {
+                                                    <span class="badge bg-warning text-dark">Sau ăn</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">-</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (giaoDich == null)
+                                                {
+                                                    <input type="hidden" name="maCTDT" value="@ct.MaCTDT" />
+                                                    <input type="number" 
+                                                           name="giaTien" 
+                                                           class="form-control form-control-sm giaThuoc-input" 
+                                                           value="@(ct.GiaTien?.ToString("F0") ?? "")" 
+                                                           min="0" 
+                                                           step="1000" 
+                                                           placeholder="Nhập giá" 
+                                                           style="width: 150px;" />
+                                                }
+                                                else
+                                                {
+                                                    <strong class="text-success">@(ct.GiaTien?.ToString("N0") ?? "0")</strong>
+                                                }
+                                            </td>
+                                        </tr>
+                                        stt++;
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        if (giaoDich == null)
+                        {
+                            <div class="mt-3">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-save me-2"></i> Lưu Giá Thuốc
+                                </button>
+                            </div>
+                        }
+                    }
+                }
+                else
+                {
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Đơn thuốc này chưa có chi tiết thuốc.
+                    </div>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card shadow mb-4">
+            <div class="card-body text-center">
+                <i class="bi bi-exclamation-triangle text-warning" style="font-size: 3rem;"></i>
+                <h5 class="mt-3">Phiếu khám này chưa có đơn thuốc</h5>
+                <p class="text-muted">Bác sĩ chưa kê đơn thuốc cho phiếu khám này.</p>
+            </div>
+        </div>
+    }
+
+    <!-- Thông tin thanh toán -->
+    <div class="card shadow mb-4">
+        <div class="card-header bg-warning text-dark">
+            <h5 class="mb-0"><i class="bi bi-calculator me-2"></i>Thông Tin Thanh Toán</h5>
+        </div>
+        <div class="card-body">
+            @{
+                decimal tienKham = Model.BacSi?.ChuyenKhoa?.TienKham ?? 0;
+                decimal tongTienThuoc = 0;
+                if (donThuoc != null && donThuoc.ChiTietDonThuocs != null)
+                {
+                    foreach (var ct in donThuoc.ChiTietDonThuocs)
+                    {
+                        tongTienThuoc += ct.GiaTien ?? 0;
+                    }
+                }
+                decimal tongChiPhi = tienKham + tongTienThuoc;
+                decimal tienBHChiTra = 0;
+                if (baoHiem != null && baoHiem.TyLeChiTra.HasValue && baoHiem.GioiHanChiTra.HasValue)
+                {
+                    // TyLeChiTra được lưu dạng thập phân (0.5 = 50%, 0.8 = 80%)
+                    decimal tienBHTheoTyLe = tongChiPhi * (decimal)baoHiem.TyLeChiTra.Value;
+                    tienBHChiTra = Math.Min(tienBHTheoTyLe, baoHiem.GioiHanChiTra.Value);
+                }
+                decimal tienBNPhaiDong = Math.Max(0, tongChiPhi - tienBHChiTra);
+            }
+
+            <table class="table table-bordered">
+                <tr>
+                    <th width="40%">Tiền Khám:</th>
+                    <td><strong class="text-primary">@tienKham.ToString("N0") VNĐ</strong></td>
+                </tr>
+                <tr>
+                    <th>Tổng Tiền Thuốc:</th>
+                    <td>
+                        @if (giaoDich == null && tongTienThuoc == 0)
+                        {
+                            <span class="text-warning">Chưa nhập giá thuốc</span>
+                        }
+                        else
+                        {
+                            <strong class="text-primary">@tongTienThuoc.ToString("N0") VNĐ</strong>
+                        }
+                    </td>
+                </tr>
+                <tr class="table-info">
+                    <th>Tổng Chi Phí:</th>
+                    <td><strong class="text-primary">@tongChiPhi.ToString("N0") VNĐ</strong></td>
+                </tr>
+                @if (baoHiem != null)
+                {
+                    <tr>
+                        <th>Bảo Hiểm Chi Trả (@baoHiem.LoaiBH):</th>
+                        <td>
+                            <strong class="text-success">@tienBHChiTra.ToString("N0") VNĐ</strong>
+                            <small class="text-muted">(@((baoHiem.TyLeChiTra * 100)?.ToString("F0") ?? "0")%, tối đa @(baoHiem.GioiHanChiTra?.ToString("N0") ?? "0") VNĐ)</small>
+                        </td>
+                    </tr>
+                }
+                <tr class="table-success">
+                    <th><h5 class="mb-0">Tổng Tiền Bệnh Nhân Phải Trả:</h5></th>
+                    <td>
+                        <h5 class="mb-0 text-success">@tienBNPhaiDong.ToString("N0") VNĐ</h5>
+                    </td>
+                </tr>
+            </table>
+
+            @if (giaoDich != null)
+            {
+                <div class="alert alert-success mt-3">
+                    <h6><i class="bi bi-check-circle me-2"></i>Đã Thanh Toán</h6>
+                    <p class="mb-0">
+                        <strong>Mã Giao Dịch:</strong> @giaoDich.MaGD<br>
+                        <strong>Ngày Thanh Toán:</strong> @(giaoDich.NgayGD?.ToString("dd/MM/yyyy HH:mm") ?? "N/A")<br>
+                        <strong>Phương Thức:</strong> @(giaoDich.PhuongThucTT ?? "Tiền mặt")
+                    </p>
+                </div>
+            }
+            else if (Model.TrangThai == "DaKham")
+            {
+                <div class="mt-3">
+                    @using (Html.BeginForm("XacNhanThanhToan", "ThuNgan", FormMethod.Post, 
+                        new { onsubmit = "return confirm('Xác nhận thanh toán cho phiếu khám " + Model.MaPK + "?\nTổng tiền: " + tienBNPhaiDong.ToString("N0") + " VNĐ');" }))
+                    {
+                        @Html.Hidden("maPK", Model.MaPK)
+                        <button type="submit" class="btn btn-success btn-lg w-100">
+                            <i class="bi bi-check-circle me-2"></i> Xác Nhận Thanh Toán
+                        </button>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+    // Format số khi nhập giá thuốc
+    document.addEventListener('DOMContentLoaded', function() {
+        var giaThuocInputs = document.querySelectorAll('.giaThuoc-input');
+        giaThuocInputs.forEach(function(input) {
+            input.addEventListener('blur', function() {
+                if (this.value) {
+                    var value = parseFloat(this.value);
+                    if (!isNaN(value) && value >= 0) {
+                        this.value = Math.round(value);
+                    }
+                }
+            });
+        });
+    });
+</script>
+
